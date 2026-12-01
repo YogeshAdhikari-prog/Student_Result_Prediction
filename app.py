@@ -314,3 +314,73 @@ with center:
             "🐥 Predict my result",
             use_container_width=True
         )
+if predict_button:
+    try:
+        model = load_model()
+
+        input_data = pd.DataFrame([{
+            "Study_Hours": study_hours,
+            "Attendance": attendance,
+            "Assignment_Score": assignment_score,
+            "CGPA_3": cgpa
+        }])
+
+        prediction = model.predict(input_data)
+        result = str(prediction[0])
+        normalized_result = result.strip().lower()
+
+        # Only choose a celebratory/sad state when the model label is recognizable.
+        fail_labels = {"fail", "failed", "not pass", "not passed", "unsuccessful"}
+        pass_labels = {"pass", "passed", "success", "successful"}
+
+        if normalized_result in pass_labels:
+            result_class = "pass"
+            duck_image = pass_gif
+            heading = "You did it!"
+            note = "Keep shining — every step forward counts! 💛"
+        elif normalized_result in fail_labels:
+            result_class = "fail"
+            duck_image = fail_gif
+            heading = "Don't give up!"
+            note = "This is just one prediction, not the end of your story. You can keep improving. 💗"
+        else:
+            result_class = ""
+            duck_image = ""
+            heading = "Prediction complete!"
+            note = "Your model returned the result below."
+
+        gif_html = (
+            f'<img class="result-gif" src="{duck_image}" alt="Duckie result animation">'
+            if duck_image else '<div class="result-gif">🐥</div>'
+        )
+
+        st.markdown(
+            f"""
+            <div class="result-card {result_class}">
+                {gif_html}
+                <div class="result-title">{heading}</div>
+                <div class="result-value">{result}</div>
+                <div class="result-note">{note}</div>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+        if result_class == "pass":
+            st.balloons()
+
+    except FileNotFoundError:
+        st.error(
+            "Model file not found. Place student_result_model.joblib "
+            "in the same folder as app.py."
+        )
+    except Exception as error:
+        st.error(f"Could not generate the prediction: {error}")
+
+# --------------------------------------------------
+# FOOTER
+# --------------------------------------------------
+st.markdown(
+    '<div class="footer-note">Made with 💛 and a little help from Duckie</div>',
+    unsafe_allow_html=True
+)
