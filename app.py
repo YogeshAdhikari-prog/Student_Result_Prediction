@@ -245,7 +245,7 @@ st.markdown(
     """
     <div class="hero">
         <div class="duck-icon">🐥</div>
-        <h1>Duckie Student Predictor</h1>
+        <h1>Student Marks Predictor</h1>
         <p>A little progress every day adds up to big achievements ✨</p>
     </div>
     """,
@@ -253,12 +253,19 @@ st.markdown(
 )
 
 # --------------------------------------------------
-# INPUTS + HELPFUL SIDE PANEL
+# CENTERED INPUT FORM
 # --------------------------------------------------
-left, right = st.columns([1.35, 1], gap="large")
 
-with left:
-    st.markdown('<div class="section-heading">📝 Your Academic Details</div>', unsafe_allow_html=True)
+# Center the form with empty columns on both sides
+left, center, right = st.columns([1, 2, 1])
+
+with center:
+
+    st.markdown(
+        '<div class="section-heading">📝 Your Academic Details</div>',
+        unsafe_allow_html=True
+    )
+
     st.markdown(
         """
         <div class="soft-card">
@@ -270,99 +277,40 @@ with left:
     )
 
     with st.form("prediction_form"):
+
         study_hours = st.number_input(
             "📚 Study hours per day",
-            min_value=0.0, max_value=24.0, value=5.0, step=0.5
+            min_value=0.0,
+            max_value=24.0,
+            value=5.0,
+            step=0.5
         )
+
         attendance = st.number_input(
             "📅 Attendance (%)",
-            min_value=0.0, max_value=100.0, value=75.0, step=1.0
+            min_value=0.0,
+            max_value=100.0,
+            value=75.0,
+            step=1.0
         )
+
         assignment_score = st.number_input(
             "📝 Assignment score",
-            min_value=0.0, max_value=100.0, value=70.0, step=1.0
+            min_value=0.0,
+            max_value=100.0,
+            value=70.0,
+            step=1.0
         )
+
         cgpa = st.number_input(
             "⭐ Previous CGPA",
-            min_value=0.0, max_value=10.0, value=7.0, step=0.1
+            min_value=0.0,
+            max_value=10.0,
+            value=7.0,
+            step=0.1
         )
+
         predict_button = st.form_submit_button(
             "🐥 Predict my result",
             use_container_width=True
         )
-
-
-
-# --------------------------------------------------
-# PREDICTION
-# --------------------------------------------------
-if predict_button:
-    try:
-        model = load_model()
-
-        input_data = pd.DataFrame([{
-            "Study_Hours": study_hours,
-            "Attendance": attendance,
-            "Assignment_Score": assignment_score,
-            "CGPA_3": cgpa
-        }])
-
-        prediction = model.predict(input_data)
-        result = str(prediction[0])
-        normalized_result = result.strip().lower()
-
-        # Only choose a celebratory/sad state when the model label is recognizable.
-        fail_labels = {"fail", "failed", "not pass", "not passed", "unsuccessful"}
-        pass_labels = {"pass", "passed", "success", "successful"}
-
-        if normalized_result in pass_labels:
-            result_class = "pass"
-            duck_image = pass_gif
-            heading = "You did it!"
-            note = "Keep shining — every step forward counts! 💛"
-        elif normalized_result in fail_labels:
-            result_class = "fail"
-            duck_image = fail_gif
-            heading = "Don't give up!"
-            note = "This is just one prediction, not the end of your story. You can keep improving. 💗"
-        else:
-            result_class = ""
-            duck_image = ""
-            heading = "Prediction complete!"
-            note = "Your model returned the result below."
-
-        gif_html = (
-            f'<img class="result-gif" src="{duck_image}" alt="Duckie result animation">'
-            if duck_image else '<div class="result-gif">🐥</div>'
-        )
-
-        st.markdown(
-            f"""
-            <div class="result-card {result_class}">
-                {gif_html}
-                <div class="result-title">{heading}</div>
-                <div class="result-value">{result}</div>
-                <div class="result-note">{note}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        if result_class == "pass":
-            st.balloons()
-
-    except FileNotFoundError:
-        st.error(
-            "Model file not found. Place student_result_model.joblib "
-            "in the same folder as app.py."
-        )
-    except Exception as error:
-        st.error(f"Could not generate the prediction: {error}")
-
-# --------------------------------------------------
-# FOOTER
-# --------------------------------------------------
-st.markdown(
-    '<div class="footer-note">Made with 💛 and a little help from Duckie</div>',
-    unsafe_allow_html=True
-)
