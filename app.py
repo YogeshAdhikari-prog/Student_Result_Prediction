@@ -56,12 +56,13 @@ st.markdown(
         --green: #79a96b;
     }}
 
-    .stApp {{
-        background:
-            linear-gradient(rgba(255, 247, 235, 0.78), rgba(255, 247, 235, 0.86)),
-            url("{background_url}") center center / cover fixed;
-        color: var(--ink);
-        font-family: 'Nunito', sans-serif;
+   .stApp {{
+    background:
+        linear-gradient(rgba(255, 247, 235, 0.78), rgba(255, 247, 235, 0.86)),
+        url("{background_url}") center center / cover fixed;
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+}}
     }}
 
     [data-testid="stHeader"] {{
