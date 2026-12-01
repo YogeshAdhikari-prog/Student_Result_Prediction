@@ -1,391 +1,430 @@
-import streamlit as st
-import pandas as pd
-import joblib
-from pathlib import Path
 import base64
+import html
+from pathlib import Path
+
+import joblib
+import pandas as pd
+import streamlit as st
+
 
 # --------------------------------------------------
-# PAGE CONFIG
+# PAGE CONFIGURATION
 # --------------------------------------------------
 st.set_page_config(
     page_title="Duckie | Student Result Predictor",
     page_icon="🐥",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
 )
 
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "student_result_model.joblib"
+
+
 # --------------------------------------------------
-# LOAD MODEL
-# Keep this section because it is required for real predictions.
-# Put student_result_model.joblib in the same folder as this file.
+# MODEL AND ASSETS
 # --------------------------------------------------
 @st.cache_resource
 def load_model():
-    return joblib.load("student_result_model.joblib")
+    """Load the trained model once and reuse it across Streamlit reruns."""
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError(
+            f"Model file is missing: {MODEL_PATH.name}. "
+            "Place it in the same directory as app.py."
+        )
+    return joblib.load(MODEL_PATH)
 
-# --------------------------------------------------
-# BACKGROUND IMAGE
-# Keep study_background.png in the same folder as app.py.
-# --------------------------------------------------
-def get_asset_data(filename):
-    asset_path = Path(__file__).parent / filename
-    if not asset_path.exists():
+
+def load_gif_data(filename: str) -> str:
+    """Return a local GIF as a base64 data URL, or an empty string."""
+    asset_path = BASE_DIR / filename
+    if not asset_path.is_file():
         return ""
-    encoded = base64.b64encode(asset_path.read_bytes()).decode()
+
+    encoded = base64.b64encode(asset_path.read_bytes()).decode("ascii")
     return f"data:image/gif;base64,{encoded}"
 
-background_url = get_asset_data("study_background.gif")
-pass_gif = get_asset_data("duck_pass.gif")
-fail_gif = get_asset_data("duck_fail.gif")
+
+PASS_GIF = load_gif_data("duck_pass.gif")
+FAIL_GIF = load_gif_data("duck_fail.gif")
+
 
 # --------------------------------------------------
-# CUSTOM THEME
+# STYLING
 # --------------------------------------------------
 st.markdown(
-    f"""
+    """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap');
 
-    :root {{
-        --ink: #5a3527;
-        --brown: #704632;
-        --peach: #f6c9ad;
-        --cream: #fff8ee;
-        --yellow: #ffdf78;
-        --pink: #f6b7b5;
-        --green: #79a96b;
-    }}
+    :root {
+        --ink: #30251f;
+        --muted: #786b62;
+        --brown: #65432f;
+        --peach: #f4c7a5;
+        --cream: #fffaf3;
+        --green: #648b58;
+        --line: #eadfd3;
+    }
 
-   .stApp {{
-    background-image: url("{background_url}");
+    html, body, [class*="css"] {
+        font-family: 'DM Sans', sans-serif;
+        color: var(--ink);
+    }
 
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    .stApp {
+        background:
+            radial-gradient(circle at 8% 5%, rgba(246, 211, 181, .42), transparent 28%),
+            radial-gradient(circle at 94% 18%, rgba(220, 231, 205, .52), transparent 25%),
+            #fbf8f2;
+    }
 
-    color: var(--ink);
-    font-family: 'Nunito', sans-serif;
-}}
-    }}
+    .block-container {
+        max-width: 1080px;
+        padding-top: 2.2rem;
+        padding-bottom: 2.8rem;
+    }
 
-    [data-testid="stHeader"] {{
-        background: solid;
-    }}
+    #MainMenu, footer { visibility: hidden; }
+    [data-testid="stHeader"] { background: transparent; }
 
-    .block-container {{
-        max-width: 1120px;
-        padding-top: 2rem;
-        padding-bottom: 2rem;
-    }}
-
-    #MainMenu, footer {{ visibility: hidden; }}
-
-    /* Main title */
-    .hero {{
-        background: rgba(255, 250, 241, 0.94);
-        border: 3px solid var(--brown);
-        border-radius: 24px;
-        box-shadow: 0 7px 0 rgba(90, 53, 39, 0.18);
-        padding: 24px 18px;
+    .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 2.5rem 2rem;
+        border: 1px solid rgba(101, 67, 47, .12);
+        border-radius: 28px;
+        background: linear-gradient(125deg, #fff4e7 0%, #fffaf4 55%, #f2f6e9 100%);
+        box-shadow: 0 16px 45px rgba(76, 54, 38, .07);
         text-align: center;
-        margin-bottom: 22px;
-    }}
+        margin-bottom: 1.6rem;
+    }
 
-    .duck-icon {{
-        font-size: 42px;
-        line-height: 1.2;
-        margin-bottom: 4px;
-    }}
+    .hero:after {
+        content: "✦";
+        position: absolute;
+        right: 8%;
+        top: 12%;
+        color: rgba(101, 67, 47, .16);
+        font-size: 3rem;
+    }
 
-    .hero h1 {{
-        color: var(--brown);
-        font-size: clamp(28px, 4vw, 44px);
-        font-weight: 900;
-        margin: 0;
-        letter-spacing: 0.5px;
-    }}
-
-    .hero p {{
-        color: #9b674d;
-        font-size: 15px;
+    .hero-kicker {
+        color: #8c674f;
+        font-size: .76rem;
         font-weight: 800;
-        margin: 7px 0 0;
-    }}
+        letter-spacing: .18em;
+        text-transform: uppercase;
+    }
 
-    .section-heading {{
+    .hero h1 {
+        margin: .45rem 0 .55rem;
         color: var(--brown);
-        font-size: 19px;
-        font-weight: 900;
-        margin: 4px 0 12px;
-    }}
-
-    .soft-card {{
-        background: rgba(255, 251, 245, 0.94);
-        border: 2px solid #8a5b43;
-        border-radius: 20px;
-        box-shadow: 0 5px 0 rgba(90, 53, 39, 0.13);
-        padding: 20px;
-        margin-bottom: 16px;
-    }}
-
-    .soft-card h3 {{
-        color: #87533b;
-        font-size: 18px;
-        font-weight: 900;
-        margin: 0 0 7px;
-    }}
-
-    .soft-card p {{
-        color: #76513f;
-        font-size: 14px;
-        line-height: 1.55;
-        margin: 0;
-    }}
-
-    /* Input labels and fields */
-    div[data-testid="stNumberInput"] label {{
-        color: var(--ink) !important;
-        font-weight: 800 !important;
-        font-family: 'Nunito', sans-serif !important;
-    }}
-
-    div[data-testid="stNumberInput"] input {{
-        background: #fffdf9 !important;
-        color: #563a2c !important;
-        border: 2px solid #d8ad91 !important;
-        border-radius: 12px !important;
-        font-family: 'Nunito', sans-serif !important;
-    }}
-
-    div[data-testid="stNumberInput"] button {{
-        color: #704632 !important;
-        border-color: #d8ad91 !important;
-    }}
-
-    /* Predict button */
-    .stButton > button {{
-        background: #82a96f;
-        color: white;
-        border: 2px solid #557748;
-        border-radius: 14px;
-        box-shadow: 0 4px 0 #557748;
         font-family: 'Nunito', sans-serif;
-        font-size: 16px;
+        font-size: clamp(2.1rem, 5vw, 3.35rem);
         font-weight: 900;
-        padding: 12px 18px;
-        width: 100%;
-        transition: 0.15s ease;
-    }}
+        letter-spacing: -.045em;
+    }
 
-    .stButton > button:hover {{
-        background: #719b60;
-        color: white;
-        border-color: #557748;
-        transform: translateY(-2px);
-    }}
+    .hero p {
+        max-width: 560px;
+        margin: 0 auto;
+        color: #806e60;
+        font-size: 1rem;
+        line-height: 1.7;
+    }
 
-    /* Result cards */
-    .result-card {{
-        background: rgba(255, 251, 245, 0.97);
-        border: 3px solid #8a5b43;
-        border-radius: 22px;
-        box-shadow: 0 6px 0 rgba(90, 53, 39, 0.16);
-        padding: 24px 18px;
-        text-align: center;
-        margin-top: 18px;
-    }}
-
-    .result-card.pass {{ border-color: #79a96b; }}
-    .result-card.fail {{ border-color: #e28f8b; }}
-    .result-gif {{
-        display: block;
-        width: min(230px, 75%);
-        max-height: 230px;
-        object-fit: contain;
-        margin: 0 auto 10px;
-        border-radius: 14px;
-    }}
-    .result-title {{
+    .section-title {
+        margin: .6rem 0 .35rem;
         color: var(--brown);
-        font-size: 25px;
+        font-family: 'Nunito', sans-serif;
+        font-size: 1.35rem;
         font-weight: 900;
-        margin: 8px 0;
-    }}
-    .result-value {{
-        color: #80523b;
-        font-size: 22px;
-        font-weight: 900;
-        overflow-wrap: anywhere;
-    }}
-    .result-note {{
-        color: #8c6955;
-        font-size: 14px;
-        margin-top: 9px;
-    }}
+    }
 
-    .footer-note {{
-        text-align: center;
-        color: #80563f;
-        font-size: 14px;
+    .section-subtitle {
+        margin-bottom: 1.1rem;
+        color: var(--muted);
+        font-size: .92rem;
+    }
+
+    .panel {
+        padding: 1.35rem 1.45rem;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, .82);
+        box-shadow: 0 10px 28px rgba(76, 54, 38, .045);
+    }
+
+    .panel-label {
+        color: #9a755c;
+        font-size: .72rem;
         font-weight: 800;
-        margin-top: 24px;
-        padding: 12px;
-    }}
+        letter-spacing: .13em;
+        text-transform: uppercase;
+    }
 
-    @media (max-width: 768px) {{
-        .block-container {{ padding: 1rem 1rem 2rem; }}
-        .hero {{ padding: 20px 12px; }}
-        .soft-card {{ padding: 16px; }}
-    }}
+    div[data-testid="stNumberInput"] label {
+        color: #554237 !important;
+        font-weight: 700 !important;
+    }
+
+    div[data-testid="stNumberInput"] input {
+        border: 1px solid #e6d7c9 !important;
+        border-radius: 12px !important;
+        background: #fffdf9 !important;
+    }
+
+    div[data-testid="stNumberInput"] input:focus {
+        border-color: #9b765d !important;
+        box-shadow: 0 0 0 2px rgba(155, 118, 93, .12) !important;
+    }
+
+    .stButton > button, div[data-testid="stFormSubmitButton"] > button {
+        min-height: 3.05rem;
+        border: 1px solid #557448;
+        border-radius: 13px;
+        background: #668a59;
+        color: white;
+        font-weight: 800;
+        transition: all .18s ease;
+    }
+
+    .stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
+        border-color: #46613c;
+        background: #557849;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 7px 18px rgba(85, 120, 73, .18);
+    }
+
+    .result-card {
+        margin-top: 1.2rem;
+        padding: 1.8rem;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: #fffefa;
+        box-shadow: 0 12px 30px rgba(76, 54, 38, .06);
+        text-align: center;
+    }
+
+    .result-card.pass { border-color: #c8ddbd; }
+    .result-card.fail { border-color: #edc9c4; }
+
+    .result-title {
+        margin: .5rem 0;
+        color: var(--brown);
+        font-family: 'Nunito', sans-serif;
+        font-size: 1.65rem;
+        font-weight: 900;
+    }
+
+    .result-value {
+        display: inline-block;
+        margin: .25rem 0;
+        padding: .45rem 1.1rem;
+        border-radius: 999px;
+        background: #f3eee6;
+        color: #594332;
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    .result-note {
+        margin-top: .55rem;
+        color: var(--muted);
+        font-size: .92rem;
+    }
+
+    .duck-gif {
+        width: min(190px, 65%);
+        max-height: 190px;
+        object-fit: contain;
+    }
+
+    .footer-note {
+        padding-top: 1.8rem;
+        color: #96877a;
+        font-size: .82rem;
+        text-align: center;
+    }
+
+    @media (max-width: 640px) {
+        .block-container { padding: 1rem .85rem 2rem; }
+        .hero { padding: 2rem 1rem; border-radius: 20px; }
+        .panel { padding: 1rem; }
+    }
     </style>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
+
 
 # --------------------------------------------------
 # HEADER
 # --------------------------------------------------
 st.markdown(
     """
-    <div class="hero">
-        <div class="duck-icon">🐥</div>
-        <h1>Student Marks Predictor</h1>
-        <p>A little progress every day adds up to big achievements ✨</p>
-    </div>
+    <section class="hero">
+        <div class="hero-kicker">A little progress, every day</div>
+        <h1>Meet Duckie 🐥</h1>
+        <p>Your friendly study companion. Add your academic details
+        and get an estimate of your result from the prediction model.</p>
+    </section>
     """,
-    unsafe_allow_html=True
+    unsafe_allow_html=True,
 )
 
+
 # --------------------------------------------------
-# CENTERED INPUT FORM
+# INPUT FORM
 # --------------------------------------------------
+st.markdown('<div class="section-title">Your academic snapshot</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-subtitle">Enter your latest details below. All fields are required for a prediction.</div>',
+    unsafe_allow_html=True,
+)
 
-# Center the form with empty columns on both sides
-left, center, right = st.columns([1, 2, 1])
+with st.form("prediction_form", border=False):
+    st.markdown('<div class="panel-label">Learning habits</div>', unsafe_allow_html=True)
+    left, right = st.columns(2)
 
-with center:
+    with left:
+        study_hours = st.number_input(
+            "📚 Study hours per day",
+            min_value=0.0,
+            max_value=24.0,
+            value=5.0,
+            step=0.5,
+            help="Your average number of study hours per day.",
+        )
 
-    st.markdown(
-        '<div class="section-heading">📝 Your Academic Details</div>',
-        unsafe_allow_html=True
-    )
+    with right:
+        attendance = st.number_input(
+            "📅 Attendance (%)",
+            min_value=0.0,
+            max_value=100.0,
+            value=75.0,
+            step=1.0,
+        )
 
-    st.markdown(
-        """
-        <div class="soft-card">
-            <h3>Let's check your progress!</h3>
-            <p>Enter your current academic details and let Duckie predict your result.</p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+    st.markdown('<div class="panel-label">Academic performance</div>', unsafe_allow_html=True)
+    left, right = st.columns(2)
 
-with st.form("prediction_form"):
+    with left:
+        assignment_score = st.number_input(
+            "📝 Assignment score",
+            min_value=0.0,
+            max_value=100.0,
+            value=70.0,
+            step=1.0,
+        )
 
-    study_hours = st.number_input(
-        "**📚 Study hours per day**",
-        min_value=0.0,
-        max_value=24.0,
-        value=5.0,
-        step=0.5
-    )
+    with right:
+        cgpa = st.number_input(
+            "⭐ Previous CGPA",
+            min_value=0.0,
+            max_value=10.0,
+            value=7.0,
+            step=0.1,
+        )
 
-    attendance = st.number_input(
-        "**📅 Attendance (%)**",
-        min_value=0.0,
-        max_value=100.0,
-        value=75.0,
-        step=1.0
-    )
-
-    assignment_score = st.number_input(
-        "**📝 Assignment score**",
-        min_value=0.0,
-        max_value=100.0,
-        value=70.0,
-        step=1.0
-    )
-
-    cgpa = st.number_input(
-        "**⭐ Previous CGPA**",
-        min_value=0.0,
-        max_value=10.0,
-        value=7.0,
-        step=0.1
-    )
-
+    st.markdown("")
     predict_button = st.form_submit_button(
-        "🐥 Predict my result",
-        use_container_width=True
+        "🐥  Predict my result",
+        use_container_width=True,
     )
+
+
+# --------------------------------------------------
+# PREDICTION
+# --------------------------------------------------
 if predict_button:
+    input_data = pd.DataFrame(
+        [
+            {
+                "Study_Hours": study_hours,
+                "Attendance": attendance,
+                "Assignment_Score": assignment_score,
+                "CGPA_3": cgpa,
+            }
+        ],
+        columns=["Study_Hours", "Attendance", "Assignment_Score", "CGPA_3"],
+    )
+
     try:
-        model = load_model()
+        with st.spinner("Duckie is checking your academic snapshot..."):
+            model = load_model()
+            prediction = model.predict(input_data)
 
-        input_data = pd.DataFrame([{
-            "Study_Hours": study_hours,
-            "Attendance": attendance,
-            "Assignment_Score": assignment_score,
-            "CGPA_3": cgpa
-        }])
-
-        prediction = model.predict(input_data)
-        result = str(prediction[0])
-        normalized_result = result.strip().lower()
-
-        # Only choose a celebratory/sad state when the model label is recognizable.
-        fail_labels = {"fail", "failed", "not pass", "not passed", "unsuccessful"}
-        pass_labels = {"pass", "passed", "success", "successful"}
-
-        if normalized_result in pass_labels:
-            result_class = "pass"
-            duck_image = pass_gif
-            heading = "You did it!"
-            note = "Keep shining — every step forward counts! 💛"
-        elif normalized_result in fail_labels:
-            result_class = "fail"
-            duck_image = fail_gif
-            heading = "Don't give up!"
-            note = "This is just one prediction, not the end of your story. You can keep improving. 💗"
+        if prediction is None or len(prediction) == 0:
+            st.error("The model did not return a result. Please try again.")
         else:
-            result_class = ""
-            duck_image = ""
-            heading = "Prediction complete!"
-            note = "Your model returned the result below."
+            result = str(prediction[0]).strip()
+            normalized_result = result.casefold()
 
-        gif_html = (
-            f'<img class="result-gif" src="{duck_image}" alt="Duckie result animation">'
-            if duck_image else '<div class="result-gif">🐥</div>'
-        )
+            pass_labels = {"pass", "passed", "success", "successful"}
+            fail_labels = {"fail", "failed", "not pass", "not passed", "unsuccessful"}
 
-        st.markdown(
-            f"""
-            <div class="result-card {result_class}">
-                {gif_html}
-                <div class="result-title">{heading}</div>
-                <div class="result-value">{result}</div>
-                <div class="result-note">{note}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+            if normalized_result in pass_labels:
+                result_class = "pass"
+                heading = "You did it! Keep going 🌟"
+                note = "Your model prediction indicates a pass. Keep building on your progress."
+                result_gif = PASS_GIF
+            elif normalized_result in fail_labels:
+                result_class = "fail"
+                heading = "Every setback is a setup 💛"
+                note = "Your model prediction indicates a fail. Use this as a chance to plan your next step."
+                result_gif = FAIL_GIF
+            else:
+                result_class = ""
+                heading = "Prediction complete"
+                note = "Here is the result returned by the prediction model."
+                result_gif = ""
 
-        if result_class == "pass":
-            st.balloons()
+            safe_result = html.escape(result)
+            safe_heading = html.escape(heading)
+            safe_note = html.escape(note)
 
-    except FileNotFoundError:
+            gif_html = (
+                f'<img class="duck-gif" src="{result_gif}" alt="Duckie result animation">'
+                if result_gif
+                else '<div style="font-size:3.5rem" role="img" aria-label="Duck">🐥</div>'
+            )
+
+            st.markdown(
+                f"""
+                <div class="result-card {result_class}">
+                    {gif_html}
+                    <div class="result-title">{safe_heading}</div>
+                    <div class="result-value">{safe_result}</div>
+                    <div class="result-note">{safe_note}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+            if result_class == "pass":
+                st.balloons()
+
+            st.caption(
+                "This is a machine-learning estimate, not an official academic result."
+            )
+
+    except FileNotFoundError as error:
+        st.error(str(error))
+    except Exception:
         st.error(
-            "Model file not found. Place student_result_model.joblib "
-            "in the same folder as app.py."
+            "Duckie could not generate a prediction. Please check that the model "
+            "file and its expected input features are available, then try again."
         )
-    except Exception as error:
-        st.error(f"Could not generate the prediction: {error}")
+
 
 # --------------------------------------------------
 # FOOTER
 # --------------------------------------------------
 st.markdown(
-    '<div class="footer-note">Made with 💛 and a little help from Duckie</div>',
-    unsafe_allow_html=True
+    '<div class="footer-note">Made with care and a little help from Duckie 🐥</div>',
+    unsafe_allow_html=True,
 )
