@@ -281,44 +281,44 @@ with center:
         unsafe_allow_html=True
     )
 
-    with st.form("prediction_form"):
+with st.form("prediction_form"):
 
-        study_hours = st.number_input(
-            "📚 Study hours per day",
-            min_value=0.0,
-            max_value=24.0,
-            value=5.0,
-            step=0.5
-        )
+    study_hours = st.number_input(
+        "**📚 Study hours per day**",
+        min_value=0.0,
+        max_value=24.0,
+        value=5.0,
+        step=0.5
+    )
 
-        attendance = st.number_input(
-            "📅 Attendance (%)",
-            min_value=0.0,
-            max_value=100.0,
-            value=75.0,
-            step=1.0
-        )
+    attendance = st.number_input(
+        "**📅 Attendance (%)**",
+        min_value=0.0,
+        max_value=100.0,
+        value=75.0,
+        step=1.0
+    )
 
-        assignment_score = st.number_input(
-            "📝 Assignment score",
-            min_value=0.0,
-            max_value=100.0,
-            value=70.0,
-            step=1.0
-        )
+    assignment_score = st.number_input(
+        "**📝 Assignment score**",
+        min_value=0.0,
+        max_value=100.0,
+        value=70.0,
+        step=1.0
+    )
 
-        cgpa = st.number_input(
-            "⭐ Previous CGPA",
-            min_value=0.0,
-            max_value=10.0,
-            value=7.0,
-            step=0.1
-        )
+    cgpa = st.number_input(
+        "**⭐ Previous CGPA**",
+        min_value=0.0,
+        max_value=10.0,
+        value=7.0,
+        step=0.1
+    )
 
-        predict_button = st.form_submit_button(
-            "🐥 Predict my result",
-            use_container_width=True
-        )
+    predict_button = st.form_submit_button(
+        "🐥 Predict my result",
+        use_container_width=True
+    )
 if predict_button:
     try:
         model = load_model()
