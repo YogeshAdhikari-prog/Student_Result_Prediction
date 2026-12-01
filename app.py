@@ -65,7 +65,7 @@ st.markdown(
     }}
 
     [data-testid="stHeader"] {{
-        background: 
+        background: solid;
     }}
 
     .block-container {{
