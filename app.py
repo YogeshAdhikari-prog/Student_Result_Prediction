@@ -291,24 +291,7 @@ with left:
             use_container_width=True
         )
 
-with right:
-    st.markdown('<div class="section-heading">🌷 Your Study Corner</div>', unsafe_allow_html=True)
-    st.markdown(
-        """
-        <div class="soft-card">
-            <h3>Today's little goals</h3>
-            <p>☐ Plan a focused study session<br>
-            ☐ Complete one assignment<br>
-            ☐ Revise something you learned<br>
-            ☐ Take a well-deserved break</p>
-        </div>
-        <div class="soft-card">
-            <h3>A note from Duckie 💛</h3>
-            <p>Your predicted result is only an estimate. Keep learning, ask questions, and remember that one result never defines your potential.</p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
+
 
 # --------------------------------------------------
 # PREDICTION
