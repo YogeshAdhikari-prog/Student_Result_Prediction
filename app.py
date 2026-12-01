@@ -34,9 +34,9 @@ def get_asset_data(filename):
     encoded = base64.b64encode(asset_path.read_bytes()).decode()
     return f"data:image/gif;base64,{encoded}"
 
-background_url = get_asset_data("study_background.gif")
-pass_gif = get_asset_data("duck_pass.gif")
-fail_gif = get_asset_data("duck_fail.gif")
+background_url = get_asset_data("background.mp4")
+pass_gif = get_asset_data("pass.mp4")
+fail_gif = get_asset_data("fail.mp4")
 
 # --------------------------------------------------
 # CUSTOM THEME
