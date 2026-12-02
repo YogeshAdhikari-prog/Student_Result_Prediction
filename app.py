@@ -8,7 +8,7 @@ import base64
 # PAGE CONFIG
 # --------------------------------------------------
 st.set_page_config(
-    page_title="Duckie | Student Result Predictor",
+    page_title=" Student Result Predictor",
     page_icon="🐥",
     layout="wide",
     initial_sidebar_state="collapsed"
@@ -162,7 +162,29 @@ st.markdown(
         color: #704632 !important;
         border-color: #d8ad91 !important;
     }}
+    .soft-card p {{
+        color: #76513f;
+        font-size: 14px;
+        line-height: 1.55;
+        margin: 0;
+    }}
 
+    /* ADD THE BLUR CSS HERE */
+    div[data-testid="stForm"] {{
+        background: rgba(255, 251, 245, 0.35) !important;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 20px;
+        padding: 20px !important;
+        box-shadow: 0 8px 32px rgba(90, 53, 39, 0.12);
+    }}
+
+    /* Input labels and fields */
+    div[data-testid="stNumberInput"] label {{
+        color: var(--ink) !important;
+        font-weight: 800 !important;
+    }}
     /* Predict button */
     .stButton > button {{
         background: #82a96f;
